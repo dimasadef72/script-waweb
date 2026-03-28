@@ -1,0 +1,53 @@
+async function mulaiKirim() {
+  const teks = prompt("✏️ Ketik pesan yang mau dikirim:");
+  if (!teks) { console.log("❌ Dibatalkan."); return; }
+
+  const BATCH    = 20;
+  const COOLDOWN = 60;
+  let terkirim   = 0;
+  let batch      = 1;
+  let berhenti   = false;
+
+  window.stopKirim = () => {
+    berhenti = true;
+    console.log("🛑 Dihentikan. Total terkirim: " + terkirim);
+  };
+
+  const getInput = () =>
+    document.querySelector('div[contenteditable="true"][data-tab="10"]') ||
+    document.querySelector('div[contenteditable="true"][role="textbox"]');
+
+  console.log("ℹ️  Berjalan terus. Ketik stopKirim() untuk berhenti.");
+
+  while (!berhenti) {
+    const input = getInput();
+    if (!input) { console.error("❌ Chat tidak ditemukan!"); break; }
+
+    console.log(`🚀 Batch ke-${batch} dimulai...`);
+
+    for (let i = 0; i < BATCH && !berhenti; i++) {
+      const box = getInput();
+      box.focus();
+      document.execCommand('insertText', false, teks);
+      await new Promise(r => setTimeout(r, 200));
+      box.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true
+      }));
+      await new Promise(r => setTimeout(r, 300));
+      terkirim++;
+      console.log(`📨 [Batch ${batch} | ${i+1}/${BATCH}] Total: ${terkirim}`);
+    }
+
+    if (!berhenti) {
+      console.log(`✅ Batch ${batch} selesai. Cooldown ${COOLDOWN} detik...`);
+      for (let s = COOLDOWN; s > 0 && !berhenti; s--) {
+        console.clear();
+        console.log(`⏳ Lanjut dalam ${s}s | Total terkirim: ${terkirim} | stopKirim() untuk batal`);
+        await new Promise(r => setTimeout(r, 1000));
+      }
+      batch++;
+    }
+  }
+}
+
+mulaiKirim();
