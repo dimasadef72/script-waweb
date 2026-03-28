@@ -1,0 +1,39 @@
+async function kirimPesan(jumlah, teks) {
+  const getInput = () => document.querySelector(
+    'div[contenteditable="true"][data-tab="10"]'
+  ) || document.querySelector(
+    'div[contenteditable="true"][role="textbox"]'
+  );
+
+  const input = getInput();
+  if (!input) {
+    console.error("❌ Buka dulu salah satu chat!");
+    return;
+  }
+
+  console.log(`🚀 Mulai kirim ${jumlah} pesan...`);
+
+  for (let i = 1; i <= jumlah; i++) {
+    const box = getInput();
+    box.focus();
+    document.execCommand('insertText', false, teks);
+
+    await new Promise(r => setTimeout(r, 200));
+
+    box.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Enter', code: 'Enter',
+      keyCode: 13, bubbles: true
+    }));
+
+    await new Promise(r => setTimeout(r, 300));
+    console.log(`📨 [${i}/${jumlah}] Terkirim`);
+  }
+
+  console.log(`✅ Selesai! ${jumlah} pesan berhasil dikirim.`);
+}
+
+// Contoh kirim 100 pesan:
+// kirimPesan(100, "Halo!");
+
+// Contoh kirim 50 pesan teks lain:
+// kirimPesan(50, "Ini pesan otomatis 🔥")
